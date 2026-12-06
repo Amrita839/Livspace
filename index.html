@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote Room prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, warm, honest: a family app for a big money decision
+   IDEA: the quote as a home you walk through, room by room, with a confidence ring that fills as you understand it
+   PICTURE: an illustrated home that lights up room by room + a big live range gauge
+   COLOUR and TYPE: emerald #00a86b, pale pink #ffd6e0, black, white; Schibsted Grotesk 900 for numbers
+   LAYOUT: phone-width app, sticky top gauge, bottom tab bar, full-screen splash and celebration */
+:root{color-scheme:light dark;--bg:light-dark(#0d1f17,#050d09);--card:light-dark(#ffffff,#0e1d16);--soft:light-dark(#f3f6f2,#13281e);--ink:light-dark(#101410,#eef6f1);--mute:light-dark(#5a625d,#9db2a6);--em:#00a86b;--em2:#00d488;--pink:#ffd6e0;--line:light-dark(#e4e8e3,#1f3a2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;transition:transform .12s}
+button:active{transform:scale(.97)}button:focus-visible{outline:3px solid var(--em2);outline-offset:2px}
+.nowrap{white-space:nowrap}.mute{color:var(--mute);font-size:14px}.small{font-size:13px;color:var(--mute)}
+.app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--card);position:relative;display:flex;flex-direction:column;box-shadow:0 0 60px #0006}
+h1{font-size:28px;line-height:1.08;margin:6px 0 6px;font-weight:900;letter-spacing:-.5px;text-wrap:balance}
+h2{font-size:18px;margin:20px 0 8px}
+.go{background:var(--em);color:#fff;border:0;font-weight:800;width:100%;font-size:17px;box-shadow:0 6px 0 #007a4e}
+.go:active{box-shadow:0 2px 0 #007a4e;transform:translateY(4px)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+#splash{position:fixed;top:0;bottom:0;left:50%;width:min(440px,100%);transform:translateX(-50%);z-index:20;background:linear-gradient(170deg,#00a86b 0%,#00835a 60%,#0d1f17 100%);color:#fff;display:flex;flex-direction:column;padding:28px 24px;transition:opacity .5s,transform .5s}
+#splash.gone{opacity:0;transform:translate(-50%,-30px);pointer-events:none}
+#splash h1{font-size:36px;color:#fff}
+.house{flex:1;display:grid;place-items:center}
+.house svg{width:100%;max-width:330px;height:auto;filter:drop-shadow(0 18px 24px #0005)}
+.win{animation:glow 2.4s infinite alternate}.win:nth-of-type(2){animation-delay:.6s}.win:nth-of-type(3){animation-delay:1.2s}
+@keyframes glow{from{fill:#ffe9a8}to{fill:#fff7d6}}
+.float{animation:float 3s ease-in-out infinite}@keyframes float{50%{transform:translateY(-8px)}}
+.concept{font-size:12px;opacity:.85;margin-top:10px;text-align:center}
+#splash .go{background:#fff;color:#00704a;box-shadow:0 6px 0 #c8f0de}
+</style>
+<section id="splash" aria-label="Welcome">
+  <div style="font-weight:800;opacity:.9">Quote Room</div>
+  <h1>Riya, your 3BHK is designed. Let's make sure the price feels right.</h1>
+  <div class="house float">
+    <svg viewBox="0 0 320 240" aria-hidden="true">
+      <polygon points="160,20 300,110 20,110" fill="#ffd6e0"/>
+      <polygon points="160,20 300,110 160,110" fill="#f7b9c8"/>
+      <rect x="40" y="108" width="240" height="120" rx="6" fill="#ffffff"/>
+      <rect x="160" y="108" width="120" height="120" fill="#eef4f0"/>
+      <rect class="win" x="62" y="130" width="60" height="42" rx="5" fill="#ffe9a8"/>
+      <rect class="win" x="198" y="130" width="60" height="42" rx="5" fill="#ffe9a8"/>
+      <rect class="win" x="62" y="182" width="60" height="30" rx="5" fill="#ffe9a8"/>
+      <rect x="140" y="170" width="40" height="58" rx="4" fill="#0d1f17"/>
+      <circle cx="172" cy="200" r="3" fill="#ffd6e0"/>
+      <rect x="0" y="226" width="320" height="10" rx="5" fill="#0b3a28"/>
+    </svg>
+  </div>
+  <button class="go" id="start">Open my quote</button>
+  <div class="concept">Concept prototype for a product assignment. Not a Livspace product. Sample data, no payment taken.</div>
+</section>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--card);padding:12px 16px 10px;border-bottom:1px solid var(--line)}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.total{font-size:30px;font-weight:900;letter-spacing:-.8px;line-height:1}
+.ring{position:relative;width:58px;height:58px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px}
+.ring .rl{position:absolute;top:60px;left:-10px;right:-10px;text-align:center;font-size:10px;color:var(--mute);line-height:1.1}
+.gauge{position:relative;height:16px;border-radius:8px;background:var(--soft);margin:12px 0 4px;overflow:visible}
+.gband{position:absolute;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,#7fe3bd,#00a86b);transition:left .5s,width .5s}
+.gpin{position:absolute;top:-7px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:var(--ink);border:4px solid var(--card);box-shadow:0 2px 8px #0004;transition:left .5s cubic-bezier(.3,1.6,.5,1)}
+.gbud{position:absolute;top:-4px;bottom:-4px;width:3px;background:#e2557a;border-radius:2px;transition:left .3s}
+.glab{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.chipline{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--soft)}
+.chip.ok{background:#d9f6e9;color:#05613f}.chip.over{background:var(--pink);color:#7a1d36}
+</style>
+<header class="top" id="top">
+  <div class="trow">
+    <div>
+      <div class="small">Quote today · likely final <b class="nowrap" id="rng">₹5.8L–6.4L</b></div>
+      <div class="total nowrap" id="total">₹6,02,400</div>
+    </div>
+    <div class="ring" title="Decision confidence">
+      <svg width="58" height="58"><circle cx="29" cy="29" r="24" fill="none" stroke="var(--soft)" stroke-width="7"/><circle id="ringc" cx="29" cy="29" r="24" fill="none" stroke="#00a86b" stroke-width="7" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" style="transition:stroke-dashoffset .6s"/></svg>
+      <b id="ringn">0%</b>
+    </div>
+  </div>
+  <div class="gauge" aria-hidden="true"><div class="gband" id="band"></div><div class="gbud" id="bud"></div><div class="gpin" id="pin"></div></div>
+  <div class="glab"><span>₹4.5L</span><span>pink line = your budget · band = likely final</span><span>₹8L</span></div>
+  <div class="chipline" id="chips"></div>
+</header>
+
+<style>
+main{padding:6px 16px 100px;flex:1}
+.view{display:none;animation:in .35s ease}.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.quest{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scroll-snap-type:x mandatory}
+.q{flex:none;scroll-snap-align:start;font-size:12px;border-radius:12px;padding:8px 10px;background:var(--soft);border:1px dashed var(--line);width:128px}
+.q.done{background:#d9f6e9;border:1px solid #9fe2c3;color:#05613f}
+.q b{display:block;font-size:13px}
+.slider{margin:6px 0 4px}
+input[type=range]{width:100%;accent-color:#e2557a;height:32px}
+.room{border:1px solid var(--line);border-radius:18px;padding:12px;margin:12px 0;display:grid;grid-template-columns:52px 1fr;gap:12px;transition:border-color .3s,box-shadow .3s}
+.room.pop{border-color:var(--em);box-shadow:0 0 0 4px #00a86b22}
+.ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--soft)}
+.rh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.rp{font-weight:900;font-size:17px}
+.flag{display:inline-block;white-space:nowrap;font-size:11px;font-weight:600;background:var(--pink);color:#7a1d36;border-radius:6px;padding:1px 6px;margin-top:2px}
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:12px;padding:3px;margin-top:8px}
+.seg .knob{position:absolute;top:3px;bottom:3px;width:calc((100% - 6px)/3);left:3px;border-radius:10px;background:var(--ink);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.seg button{position:relative;z-index:1;border:0;background:none;font-size:12px;font-weight:700;padding:6px 2px;min-height:40px;color:var(--mute)}
+.seg button.sel{color:var(--card)}
+.sw{display:flex;gap:4px;margin-top:6px}.sw i{width:16px;height:16px;border-radius:50%;border:1px solid #0002}
+</style>
+<main>
+<section class="view on" id="v-quote">
+  <h1>Walk through your home</h1>
+  <p class="mute">Prestige Lakeside, Whitefield · designed by Ananya. Switch finishes and watch the price move. Nothing is locked until you say so.</p>
+  <div class="quest" id="quests" aria-label="Confidence checklist"></div>
+  <div class="slider"><label class="small" for="budget">Your budget: <b id="budv">₹6.0L</b></label><input id="budget" type="range" min="450000" max="800000" step="10000" value="600000"></div>
+  <div id="rooms"></div>
+  <p class="small">Items tagged <span class="flag">set at measurement</span> are the only ones that usually change after the site visit. Everything else is fixed for this scope.</p>
+</section>
+
+<style>
+.home{border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+.bars{display:grid;gap:6px;margin-top:8px}
+.bw{display:grid;grid-template-columns:54px 1fr 74px;gap:8px;align-items:center;font-size:12px}
+.bt{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.bf{height:100%;border-radius:6px;width:0;transition:width .9s cubic-bezier(.2,.9,.3,1)}
+.delta{font-weight:900;font-size:15px}.up{color:#d2335c}.ok{color:var(--em)}
+.big{flex:none;font-size:44px;font-weight:900;line-height:1;color:var(--em)}
+.stat{display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:18px;padding:14px;margin:10px 0}
+</style>
+<section class="view" id="v-proof">
+  <h1>Homes like yours: did the price stick?</h1>
+  <div class="stat"><div class="big">7/10</div><div class="mute">recent similar 3BHKs finished within ±5% of their first quote</div></div>
+  <div id="homes"></div>
+  <p class="small">Sample figures for the prototype. The live feature would pull real completed projects with the same scope.</p>
+</section>
+
+<style>
+.avs{display:flex;margin:10px 0}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;border:3px solid var(--card);margin-left:-8px}
+.av:first-child{margin-left:0}
+.fr{border:1px solid var(--line);border-radius:18px;padding:12px;margin:10px 0}
+.fr .rh b{font-size:15px}
+.rx{display:flex;gap:6px;margin-top:8px}
+.rx button{flex:1;font-size:13px;min-height:40px;padding:4px}
+.rx button.on{background:var(--ink);color:var(--card)}
+.bub{display:inline-block;font-size:13px;background:var(--soft);border-radius:14px 14px 14px 4px;padding:6px 10px;margin:6px 6px 0 0;animation:in .3s}
+textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;transition:.3s;z-index:30;max-width:360px;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+<section class="view" id="v-family">
+  <h1>Decide together</h1>
+  <p class="mute">Mom and Arjun can see the quote and react to each room. Ananya sees open questions before your next call.</p>
+  <div class="avs"><div class="av" style="background:#00a86b">R</div><div class="av" style="background:#e2557a">M</div><div class="av" style="background:#3b5bdb">A</div><div class="av" style="background:var(--soft);color:var(--mute)">+</div></div>
+  <button id="share" style="width:100%">Copy family link</button>
+  <div id="fam"></div>
+  <h2>Ask Ananya</h2>
+  <textarea id="q" rows="2" placeholder="Can we keep the Premium kitchen but go Essential on the guest wardrobe?"></textarea>
+  <button class="go" id="send" style="margin-top:10px">Send question</button>
+</section>
+
+<style>
+.tl{position:relative;padding-left:34px;margin:10px 0}
+.tl::before{content:"";position:absolute;left:13px;top:6px;bottom:6px;width:3px;background:var(--soft);border-radius:2px}
+.st{position:relative;padding:8px 0 12px}
+.st .d{position:absolute;left:-34px;top:8px;width:28px;height:28px;border-radius:50%;background:var(--em);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.ack{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:14px;padding:12px;margin:10px 0;font-size:14px}
+.ack input{width:22px;height:22px;accent-color:#00a86b;flex:none;margin-top:1px}
+.go[disabled]{opacity:.45;box-shadow:none}
+</style>
+<section class="view" id="v-book">
+  <h1>What booking actually gets you</h1>
+  <p class="mute">Booking starts detailed design. No surprises about what happens next.</p>
+  <div class="tl">
+    <div class="st"><div class="d">1</div><b>Pay <span class="nowrap" id="bamt">₹60,240</span> to start design</b><div class="small">10% of quote (min ₹49,000), adjusted against your orders.</div></div>
+    <div class="st"><div class="d">2</div><b>72 hours to change your mind</b><div class="small">Full cash refund in one tap. Store credit after that, until site measurement.</div></div>
+    <div class="st"><div class="d">3</div><b>Site measurement in 5–7 days</b><div class="small">Only the pink-tagged items get re-priced.</div></div>
+    <div class="st"><div class="d">4</div><b>Final quote, every change explained</b><div class="small">Side-by-side with today's quote, reason for each line that moved.</div></div>
+  </div>
+  <label class="ack"><input type="checkbox" id="ack"> I've read how refunds work and what booking includes.</label>
+  <button class="go" id="book" disabled>Book my design</button>
+  <p class="small" style="text-align:center">Prototype: this button does not take payment.</p>
+</section>
+
+<style>
+#done{position:fixed;top:0;bottom:0;left:50%;width:min(440px,100%);transform:translateX(-50%);z-index:25;background:linear-gradient(170deg,#00a86b,#0d1f17);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px}
+#done.on{display:flex;animation:in .4s}
+#done h1{font-size:34px;color:#fff}
+.clock{font-size:46px;font-weight:900;letter-spacing:1px;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+#done .go{background:#fff;color:#00704a;box-shadow:0 6px 0 #c8f0de;max-width:300px;margin-top:22px}
+#conf{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+</style>
+<section id="done" aria-live="polite">
+  <canvas id="conf"></canvas>
+  <div style="font-size:15px;opacity:.9">Design booked · Ananya will call within 24 h</div>
+  <h1>Your home is on its way</h1>
+  <div class="small" style="color:#d9f6e9">Free cancellation window</div>
+  <div class="clock" id="clock">72:00:00</div>
+  <div style="font-size:14px;opacity:.85;max-width:300px">Change your mind before this hits zero and you get every rupee back.</div>
+  <button class="go" id="again">Back to my quote</button>
+</section>
+</main>
+
+<style>
+nav{position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--card)}
+nav button{border:0;border-radius:0;font-size:12px;font-weight:700;padding:6px 2px 8px;display:grid;justify-items:center;gap:2px;color:var(--mute)}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--em)}
+.dotn{position:absolute;margin:-2px 0 0 18px;width:8px;height:8px;border-radius:50%;background:#e2557a}
+</style>
+<nav aria-label="Quote sections">
+  <button data-v="quote" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Rooms</button>
+  <button data-v="proof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Similar</button>
+  <button data-v="family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c1-4 4-6 7-6s6 2 7 6M15 14c3 0 5 2 6 5"/></svg>Family</button>
+  <button data-v="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/></svg>Book</button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const lakh=n=>'₹'+(n/1e5).toFixed(1)+'L';
+const MIN=450000,MAX=800000,pct=v=>Math.max(0,Math.min(100,(v-MIN)/(MAX-MIN)*100));
+const ICONS={
+ kitchen:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#00a86b" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 10h18M8 6h.01M12 6h.01M10 14h4"/></svg>',
+ ward:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e2557a" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 2v20M9.5 11v2M14.5 11v2"/></svg>',
+ tv:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3b5bdb" stroke-width="2"><rect x="3" y="4" width="18" height="11" rx="2"/><path d="M2 20h20M7 15v5M17 15v5"/></svg>',
+ light:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e8a317" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>'};
+const rooms=[
+ {n:'Modular kitchen',d:'L-shaped 11 ft · hob + chimney',i:'kitchen',p:[178000,214000,262000],sw:[['#e9e4da','#bfb6a5'],['#2f3b35','#c9a46a'],['#111','#b08d57']],flag:1,t:1},
+ {n:'Master wardrobe',d:'Sliding 8 ft · loft',i:'ward',p:[96000,118000,149000],sw:[['#f1efe9'],['#8a6e55','#f1efe9'],['#3d2b1f','#d9c3a5']],flag:1,t:1},
+ {n:'Kids wardrobe',d:'Hinged 6 ft',i:'ward',p:[62000,74000,92000],sw:[['#fff'],['#bfe3f2','#fff'],['#7cc4e0','#ffd6e0']],flag:0,t:1},
+ {n:'Guest wardrobe',d:'Hinged 5 ft',i:'ward',p:[48000,58000,71000],sw:[['#eee'],['#c8b9a6'],['#6b5240']],flag:0,t:1},
+ {n:'TV unit + foyer',d:'Fluted panel · shoe rack',i:'tv',p:[72000,86400,108000],sw:[['#ddd'],['#9a7b5f','#222'],['#2b211b','#c9a46a']],flag:0,t:1},
+ {n:'False ceiling + lights',d:'Living + master',i:'light',p:[44000,52000,64000],sw:[['#fff'],['#fff','#ffe9a8'],['#fff','#ffcf6b']],flag:1,t:1}];
+const tiers=['Essential','Recommended','Premium'];
+const homes=[{n:'3BHK · Sarjapur Road',f:598000,x:617000},{n:'3BHK · Hennur',f:640000,x:631000},{n:'3BHK · Electronic City',f:575000,x:612000}];
+const fam=[{r:0,who:'M',c:'#e2557a',m:'Love the hob placement!'},{r:1,who:'A',c:'#3b5bdb',m:'Do we need the loft?'},{r:3,who:'A',c:'#3b5bdb',m:'Essential is fine for guests'}];
+const quests=[{k:'tier',t:'Try a finish',s:'Switch any room'},{k:'proof',t:'Check the proof',s:'See similar homes'},{k:'family',t:'Loop in family',s:'Share or react'},{k:'ask',t:'Ask a question',s:'Message Ananya'},{k:'terms',t:'Know the terms',s:'Read booking steps'}];
+const done=new Set();let budget=600000,shown=0;
+
+function total(){return rooms.reduce((s,r)=>s+r.p[r.t],0)}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
+function tick(k){if(done.has(k))return;done.add(k);const n=done.size;toast(n===quests.length?'Confidence 100%. You know exactly what you\'re booking.':'Confidence up: '+quests.find(q=>q.k===k).t);drawRing();drawQuests()}
+function drawRing(){const p=done.size/quests.length;$('ringc').style.strokeDashoffset=150.8*(1-p);$('ringn').textContent=Math.round(p*100)+'%'}
+function drawQuests(){$('quests').innerHTML=quests.map(q=>`<div class="q ${done.has(q.k)?'done':''}"><b>${done.has(q.k)?'✓ ':''}${q.t}</b>${q.s}</div>`).join('')}
+function countTo(el,to){const from=shown;const t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/450);const v=from+(to-from)*(1-Math.pow(1-k,3));el.textContent=inr(v);if(k<1)requestAnimationFrame(step);else shown=to};requestAnimationFrame(step)}
+function drawTop(){
+ const t=total(),lo=t*0.965,hi=t*1.06;countTo($('total'),t);
+ $('rng').textContent=lakh(lo).replace('L','')+'–'+lakh(hi).slice(1);
+ $('band').style.left=pct(lo)+'%';$('band').style.width=(pct(hi)-pct(lo))+'%';
+ $('pin').style.left=pct(t)+'%';$('bud').style.left=pct(budget)+'%';
+ $('bamt').textContent=inr(Math.max(49000,t*0.1));
+ const diff=t-budget;
+ $('chips').innerHTML=(diff<=0?`<span class="chip ok">${inr(-diff)} under budget</span>`:`<span class="chip over">${inr(diff)} over budget, try Essential somewhere</span>`)+`<span class="chip">Booking ${inr(Math.max(49000,t*0.1))}</span>`;
+}
+function drawRooms(){
+ $('rooms').innerHTML=rooms.map((r,i)=>`<div class="room" id="room${i}"><div class="ico">${ICONS[r.i]}</div><div>
+ <div class="rh"><div><b>${r.n}</b><div class="small">${r.d}</div>${r.flag?'<span class="flag">set at measurement</span>':''}</div><div class="rp nowrap">${inr(r.p[r.t])}</div></div>
+ <div class="sw">${r.sw[r.t].map(c=>`<i style="background:${c}"></i>`).join('')}<span class="small" style="margin-left:4px">${tiers[r.t]} finish</span></div>
+ <div class="seg" role="group" aria-label="${r.n} finish"><span class="knob" style="transform:translateX(${r.t*100}%)"></span>${tiers.map((x,j)=>`<button data-r="${i}" data-t="${j}" class="${j===r.t?'sel':''}" aria-pressed="${j===r.t}">${x}</button>`).join('')}</div></div></div>`).join('');
+}
+function drawHomes(){
+ $('homes').innerHTML=homes.map(h=>{const d=(h.x-h.f)/h.f*100,m=Math.max(h.f,h.x);return `<div class="home"><div class="rh"><b>${h.n}</b><span class="delta ${Math.abs(d)<=5?'ok':'up'}">${d>0?'+':''}${d.toFixed(1)}%</span></div>
+ <div class="bars"><div class="bw"><span class="small">First</span><div class="bt"><div class="bf" data-w="${h.f/m*100}" style="background:#9fb3a8"></div></div><span class="small nowrap">${inr(h.f)}</span></div>
+ <div class="bw"><span class="small">Final</span><div class="bt"><div class="bf" data-w="${h.x/m*100}" style="background:${Math.abs(d)<=5?'#00a86b':'#e2557a'}"></div></div><span class="small nowrap">${inr(h.x)}</span></div></div></div>`}).join('');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.bf').forEach(b=>b.style.width=b.dataset.w+'%')));
+}
+function drawFam(){
+ $('fam').innerHTML=rooms.map((r,i)=>{const fs=fam.filter(f=>f.r===i);return `<div class="fr"><div class="rh"><b>${r.n}</b><span class="small nowrap">${tiers[r.t]} · ${inr(r.p[r.t])}</span></div>
+ ${fs.map(f=>`<span class="bub"><b style="color:${f.c}">${f.who==='M'?'Mom':'Arjun'}:</b> ${f.m}</span>`).join('')}
+ <div class="rx"><button data-like="${i}" class="${r.like==='y'?'on':''}">Looks good</button><button data-unsure="${i}" class="${r.like==='q'?'on':''}">Not sure</button></div></div>`}).join('');
+}
+function show(v){
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('nav button').forEach(n=>n.classList.toggle('on',n.dataset.v===v));
+ window.scrollTo(0,0);
+ if(v==='proof'){drawHomes();tick('proof')}
+ if(v==='family')drawFam();
+ if(v==='book')tick('terms');
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='start'){$('splash').classList.add('gone');return}
+ if(b.dataset.r!==undefined){const i=+b.dataset.r;rooms[i].t=+b.dataset.t;drawRooms();drawTop();$('room'+i).classList.add('pop');setTimeout(()=>$('room'+i)?.classList.remove('pop'),500);tick('tier');return}
+ if(b.dataset.v){show(b.dataset.v);return}
+ if(b.dataset.like!==undefined){rooms[b.dataset.like].like='y';drawFam();tick('family');return}
+ if(b.dataset.unsure!==undefined){rooms[b.dataset.unsure].like='q';drawFam();toast('Flagged for Ananya to explain');tick('family');return}
+ if(b.id==='share'){navigator.clipboard?.writeText('https://example.com/quote/LS-48213').catch(()=>{});toast('Link copied. Family can view and react, not pay.');tick('family')}
+ if(b.id==='send'){const v=$('q').value.trim();if(!v){toast('Type a question first');return}$('q').value='';toast('Sent. Ananya usually replies within 3 hours.');tick('ask')}
+ if(b.id==='book'){celebrate()}
+ if(b.id==='again'){$('done').classList.remove('on');clearInterval(window._clk);show('quote')}
+});
+$('budget').addEventListener('input',e=>{budget=+e.target.value;$('budv').textContent=lakh(budget);drawTop()});
+$('ack').addEventListener('change',e=>{$('book').disabled=!e.target.checked});
+function celebrate(){
+ $('done').classList.add('on');let s=72*3600;
+ const f=()=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;$('clock').textContent=[h,m,x].map(n=>String(n).padStart(2,'0')).join(':');s--};f();clearInterval(window._clk);window._clk=setInterval(f,1000);
+ const c=$('conf'),ctx=c.getContext('2d');c.width=c.clientWidth;c.height=c.clientHeight;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const cols=['#ffd6e0','#ffffff','#7fe3bd','#ffe9a8','#e2557a'];
+ const ps=Array.from({length:140},()=>({x:c.width/2,y:c.height*0.35,vx:(Math.random()-.5)*9,vy:-Math.random()*10-3,r:Math.random()*6+3,c:cols[Math.floor(Math.random()*cols.length)],a:Math.random()*6}));
+ let n=0;const run=()=>{ctx.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.vy+=.25;p.x+=p.vx;p.y+=p.vy;p.a+=.1;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);ctx.restore()});if(++n<160)requestAnimationFrame(run);else ctx.clearRect(0,0,c.width,c.height)};run();
+}
+drawQuests();drawRing();drawRooms();drawTop();
+}
+</script>
+
+<style>
+/* Laptop / desktop layout */
+@media (min-width:900px){
+ body{background:radial-gradient(1200px 600px at 20% 0%,#00a86b55,transparent),var(--bg)}
+ .app{max-width:1120px;margin:24px auto;min-height:calc(100vh - 48px);border-radius:28px;overflow:clip}
+ .top{padding:18px 36px 14px;border-radius:28px 28px 0 0}
+ .total{font-size:40px}
+ .gauge{height:18px}
+ main{padding:10px 36px 110px}
+ h1{font-size:36px}
+ #rooms,#homes,#fam{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ #rooms .room,#homes .home,#fam .fr{margin:0}
+ #v-quote>.slider{max-width:520px}
+ .quest{overflow:visible;flex-wrap:wrap}.q{width:auto;flex:1 1 150px}
+ #v-book{max-width:640px}
+ #v-family textarea,#v-family .go,#share{max-width:520px}
+ nav{position:sticky;bottom:0;max-width:640px;margin:0 auto 18px;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px #0003}
+ nav button{border-radius:20px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 4px}
+ #splash,#done{width:min(1120px,100%);top:24px;bottom:24px;border-radius:28px}
+ #splash{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto auto;column-gap:48px;padding:56px 64px}
+ #splash h1{font-size:52px;grid-column:1;align-self:end}
+ #splash .house{grid-column:2;grid-row:1/5}
+ #splash .house svg{max-width:460px}
+ #splash .go{grid-column:1;max-width:340px;align-self:start;margin-top:24px}
+ #splash .concept{grid-column:1;text-align:left}
+ #done h1{font-size:48px}.clock{font-size:72px}
+ .toast{bottom:110px}
+}
+@media (min-width:1700px){#rooms{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</body>
+</html>
