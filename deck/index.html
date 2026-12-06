@@ -172,19 +172,24 @@ a{color:var(--em)}
 .cap{font-size:13px;margin-top:8px}.cap b{color:var(--em)}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
 .cta a{display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;border-radius:14px;font-weight:800;text-decoration:none}
-.cta .p{background:var(--em);color:#06120c}.cta .s{border:1px solid var(--line);color:var(--ink)}
+.cta .p{background:var(--em);color:#06120c}
+.biglink{display:block;margin-top:18px;font-size:clamp(28px,4.6vw,58px);font-weight:900;letter-spacing:-1.5px;line-height:1.05;color:var(--em);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:8px;overflow-wrap:anywhere}
+.biglink span{color:var(--pink)}
+body.print .biglink{font-size:50px;margin-top:10px}
+body.print .phone img{height:250px!important}.cta .s{border:1px solid var(--line);color:var(--ink)}
 </style>
 <section class="slide" data-n="4">
  <div class="wrap">
   <div class="lbl rv">04 · the prototype</div>
-  <h1 class="rv">From quote link to booked design in <em>four screens.</em></h1>
+  <h1 class="rv">Try it live: from quote link to booked design in <em>four screens.</em></h1>
   <div class="phones">
    <div class="rv"><div class="phone"><img src="p1.jpg" alt="Rooms screen with range gauge and finish switches"></div><div class="cap"><b>1 Explore.</b> Range gauge, budget line, finish switch; confidence ring fills</div></div>
    <div class="rv"><div class="phone"><img src="p2.jpg" alt="Similar homes screen"></div><div class="cap"><b>2 Proof.</b> Similar homes, first vs final quote</div></div>
    <div class="rv"><div class="phone"><img src="p3.jpg" alt="Family screen"></div><div class="cap"><b>3 Family.</b> Per-room reactions, ask the designer</div></div>
    <div class="rv"><div class="phone"><img src="p4.jpg" alt="Booking screen"></div><div class="cap"><b>4 Book.</b> What happens next, 72-h refund, confetti</div></div>
   </div>
-  <div class="cta rv"><a class="p" href="https://amrita839.github.io/Livspace/">Open the live prototype →</a><a class="s" href="https://github.com/Amrita839/Livspace">Code on GitHub</a></div>
+  <a class="rv biglink" href="https://my-livspaceproject.vercel.app/">my-livspaceproject.vercel.app <span>↗</span></a>
+  <div class="cta rv"><a class="p" href="https://my-livspaceproject.vercel.app/">Open the live prototype →</a><a class="s" href="https://github.com/Amrita839/Livspace">Code on GitHub</a></div>
   <p class="small rv">Works on phone and laptop. Every screen click-tested. Sample data, no payment taken.</p>
  </div>
 </section>

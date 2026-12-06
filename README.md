@@ -35,6 +35,8 @@ It works on phones (one column, bottom tab bar) and laptops (rounded app window,
 
 To host it with GitHub Pages: **Settings → Pages → Deploy from branch → `main` / root**. The site will be at `https://amrita839.github.io/Livspace/`.
 
+**Live prototype: https://my-livspaceproject.vercel.app/**
+
 ## Flow
 
 1. **Splash:** open my quote
