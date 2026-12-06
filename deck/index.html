@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livspace quote to booking</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, confident, self-aware case deck in the style of an interactive pitch site
+   IDEA: a home tour: six rooms of an argument you swipe through
+   PICTURE: stacked notification cards, flip cards, toggle, tabs, stepper, receipt
+   COLOUR and TYPE: deep green night #08160f, emerald #00d488, pale pink #ffd6e0, warm white; Schibsted Grotesk 900
+   LAYOUT: full-screen slides on a horizontal track, dots + arrows + swipe, 1280x720 canvas scaled to fit */
+:root{--bg:#08160f;--panel:#10251b;--panel2:#163326;--ink:#f3f7f2;--mute:#a8bdb1;--em:#00d488;--em2:#00a86b;--pink:#ffd6e0;--hot:#ff6b8f;--line:#24453a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:14px;min-height:44px;padding:8px 14px}
+button:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.track{display:flex;height:100%;transition:transform .7s cubic-bezier(.7,0,.2,1)}
+.slide{flex:none;width:100vw;height:100%;overflow-y:auto;position:relative;padding:clamp(18px,3.4vw,46px) clamp(16px,5vw,64px) 110px}
+.wrap{max-width:1180px;margin:0 auto}
+.lbl{font-weight:800;font-size:14px;color:var(--em);letter-spacing:.2px}
+h1{font-size:clamp(30px,4.6vw,58px);line-height:1;margin:8px 0 14px;font-weight:900;letter-spacing:-1.5px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--pink)}
+.sub{color:var(--mute);font-size:clamp(15px,1.5vw,18px);max-width:720px;margin:0 0 20px}
+.small{font-size:13px;color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:820px){.grid2,.grid3,.grid4{grid-template-columns:minmax(0,1fr)}.grid4.keep2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s cubic-bezier(.2,.9,.3,1)}
+.slide.on .rv{opacity:1;transform:none}
+.slide.on .rv:nth-child(2){transition-delay:.08s}.slide.on .rv:nth-child(3){transition-delay:.16s}.slide.on .rv:nth-child(4){transition-delay:.24s}.slide.on .rv:nth-child(5){transition-delay:.32s}
+.ph{border:2px dashed var(--hot);background:#ff6b8f12;color:#ffb3c4}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px;background:var(--pink);color:#5a1a2a}
+a{color:var(--em)}
+</style>
+</head>
+<body>
+<div class="track" id="track">
+
+<!-- 01 PROBLEM -->
+<style>
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.stack{position:relative;height:300px}
+.note{position:absolute;left:0;right:0;background:#fff;color:#111;border-radius:18px;padding:14px 16px;box-shadow:0 18px 40px #0007;display:flex;gap:12px;align-items:center;opacity:0;transform:translateY(40px) scale(.96)}
+.slide.on .note{animation:pop .6s forwards}
+.note:nth-child(1){top:0}.note:nth-child(2){top:86px;animation-delay:.5s!important}.note:nth-child(3){top:172px;animation-delay:1s!important}
+@keyframes pop{to{opacity:1;transform:none}}
+.note .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#fff;flex:none}
+.note b{display:block;font-size:15px}.note span{font-size:13px;color:#555}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+.stat .n{font-size:clamp(28px,3.4vw,40px);font-weight:900;color:var(--em);line-height:1}
+.stat .t{font-size:13px;color:var(--mute);margin-top:6px}
+.who{margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.who{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="slide on" data-n="1">
+ <div class="wrap">
+  <div class="lbl rv">01 · the problem</div>
+  <div class="hero">
+   <div>
+    <h1 class="rv">1,000 quotes go out. <em>800 go quiet.</em></h1>
+    <p class="sub rv">Livspace asks customers to pay ₹60,000 to book, on a first quote it calls "tentative". Design, measurement and the final price all come after the money.</p>
+    <div class="who rv">
+     <div class="card ph small"><b>Who I spoke to:</b> [4–6 people who got an interiors quote in the last 2 years · company · booked or not · how found]</div>
+     <div class="card ph small"><b>Strongest quote:</b> "[insert real interview quote]"</div>
+    </div>
+   </div>
+   <div class="stack" aria-label="What the customer receives">
+    <div class="note"><div class="ic" style="background:#00a86b">₹</div><div><b>First quote: ₹6,02,400</b><span>"Tentative. May change after measurement."</span></div></div>
+    <div class="note"><div class="ic" style="background:#ff6b8f">!</div><div><b>Pay ₹60,240 to book</b><span>10% or ₹49,000, whichever is higher</span></div></div>
+    <div class="note"><div class="ic" style="background:#111">72</div><div><b>Cash refund: 72 hours only</b><span>Then store credit · nothing after measurement</span></div></div>
+   </div>
+  </div>
+  <div class="stats">
+   <div class="stat rv"><div class="n" data-count="20" data-suf="%">0%</div><div class="t">of first quotes book within 30 days</div></div>
+   <div class="stat rv"><div class="n" data-count="60" data-pre="₹" data-suf="k">₹0k</div><div class="t">booking on a ₹6L quote</div></div>
+   <div class="stat rv"><div class="n" data-count="72" data-suf=" h">0 h</div><div class="t">cash-refund window</div></div>
+   <div class="stat rv"><div class="n" data-count="0" data-txt="After">After</div><div class="t">measurement, final design and final quote</div></div>
+  </div>
+  <p class="small rv" style="margin-top:12px">Public complaints (2023–26) cluster here: quote rose after booking · refund rules explained only verbally · "valid today only" pressure. Sources: Livspace payments, cancellation and process pages; consumer complaint sites.</p>
+ </div>
+</section>
+
+<!-- 02 INSIGHT -->
+<style>
+.switch{display:inline-flex;align-items:center;gap:12px;margin:2px 0 14px;font-weight:700;font-size:14px}
+.sw{width:58px;height:32px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);position:relative;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--pink);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.sw[aria-pressed=true]::after{transform:translateX(26px);background:var(--em)}
+.side{display:none}.side.on{display:block;animation:pop .4s}
+.side ul{margin:0;padding-left:18px}.side li{margin:6px 0}
+.flip{perspective:900px;height:122px;cursor:pointer;background:none;border:0;padding:0;text-align:left;min-height:0}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:14px;border:1px solid var(--line);background:var(--panel)}
+.face.b{transform:rotateY(180deg);background:var(--em2);color:#fff;border:0;font-size:14px}
+.face b{font-size:17px;display:block}
+.pstate{font-size:16px;line-height:1.4;border-left:4px solid var(--pink)}
+</style>
+<section class="slide" data-n="2">
+ <div class="wrap">
+  <div class="lbl rv">02 · the insight</div>
+  <h1 class="rv">People don't stall on the price. They stall on <em>not knowing the final price.</em></h1>
+  <div class="grid2">
+   <div class="rv">
+    <div class="switch"><span>What Livspace says</span><button class="sw" id="tog" aria-pressed="false" aria-label="Switch view"></button><span>What the customer hears</span></div>
+    <div class="card side on" id="sA"><ul><li>"Here's your tentative quote"</li><li>"Book with 10% to start design"</li><li>"Final quote after measurement"</li><li>"Ask your designer anything"</li></ul></div>
+    <div class="card side" id="sB" style="border-color:var(--hot)"><ul><li>"This number isn't real yet"</li><li>"₹60k I can't get back after 3 days"</li><li>"It'll probably go up"</li><li>"The only person I can ask has a target"</li></ul></div>
+    <div class="card pstate" style="margin-top:14px"><b>Problem statement.</b> Customers who receive their first quote struggle to commit because the quote is tentative and the booking is mostly non-refundable after 72 hours, causing them to delay, compare elsewhere, or walk away.</div>
+    <div class="card ph small" style="margin-top:12px">Interview patterns: [pattern · how many of N · one quote] · [contradiction]</div>
+   </div>
+   <div class="rv">
+    <div class="small" style="margin-bottom:8px">Winners in the same space sell certainty, not lower prices. <b style="color:var(--ink)">Tap to flip.</b></div>
+    <div class="grid2" style="gap:12px">
+     <button class="flip"><div class="in"><div class="face"><b>HomeLane</b><span class="small">India · closest rival</span></div><div class="face b">Price moves live as finishes change. Terms say quotes move ±5–10%. Payment in stages.</div></div></button>
+     <button class="flip"><div class="in"><div class="face"><b>Block Renovation</b><span class="small">US renovation platform</span></div><div class="face b">Expert scope review. Publishes: 88% of projects end within 5% of the proposal.</div></div></button>
+     <button class="flip"><div class="in"><div class="face"><b>West Shore Home</b><span class="small">US remodeler</span></div><div class="face b">3D-scans first, then one exact price, valid for a year.</div></div></button>
+     <button class="flip"><div class="in"><div class="face"><b>Houzz Pro</b><span class="small">Designer software</span></div><div class="face b">Client approves line by line from phone; e-sign + deposit in one flow.</div></div></button>
+     <button class="flip"><div class="in"><div class="face"><b>Qanvast</b><span class="small">Livspace-owned · Singapore</span></div><div class="face b">Cost calculator built on real contract data: "am I overpaying?"</div></div></button>
+     <button class="flip"><div class="in"><div class="face" style="border-color:var(--hot)"><b>Livspace India</b><span class="small">today</span></div><div class="face b" style="background:var(--hot)">No stated range. One all-or-nothing payment link. Explainer = designer with a booking target.</div></div></button>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 03 SOLUTION -->
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button.on{background:var(--em);color:#06120c;border-color:var(--em);font-weight:800}
+.pane{display:none}.pane.on{display:grid;animation:pop .45s}
+.pane{grid-template-columns:1.2fr 1fr;gap:18px}
+@media(max-width:820px){.pane{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(22px,2.4vw,30px);font-weight:900;line-height:1.1;margin:4px 0 10px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:14px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.pager{font-size:13px;color:var(--mute);margin-top:10px}
+.rules{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.rules span{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:5px 12px}
+</style>
+<section class="slide" data-n="3">
+ <div class="wrap">
+  <div class="lbl rv">03 · the solution</div>
+  <h1 class="rv">Quote Room: a living quote that shows the <em>likely final price</em> and lets the family shape it.</h1>
+  <p class="sub rv">Replaces the static PDF + payment link sent after the design meeting. Four parts, each borrowed from a company in the same space, each A/B tested on its own.</p>
+  <div class="rv">
+   <div class="tabs" id="tabs">
+    <button class="on" data-p="0">1 · Likely-final range</button><button data-p="1">2 · Room-by-room tiers</button><button data-p="2">3 · Decide together</button><button data-p="3">4 · Booking, explained</button>
+   </div>
+   <div id="panes"></div>
+   <div class="pager" id="pager">1 of 4</div>
+  </div>
+  <div class="rules rv"><span>✓ No discount</span><span>✓ No cashback</span><span>✓ Booking amount unchanged</span><span>✓ Uses data Livspace already has</span><span>✗ Dropped: reminders (generic), EMI (pricing-adjacent), refundable deposit (policy)</span></div>
+ </div>
+</section>
+
+<!-- 04 PROTOTYPE -->
+<style>
+.phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:820px){.phones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.phone{background:#000;border-radius:28px;padding:8px;box-shadow:0 20px 40px #0008;transition:transform .3s}
+.phone:hover{transform:translateY(-6px) rotate(-1deg)}
+.phone img{display:block;width:100%;height:clamp(240px,40vh,380px);object-fit:cover;object-position:top;border-radius:21px}
+.cap{font-size:13px;margin-top:8px}.cap b{color:var(--em)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.cta a{display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;border-radius:14px;font-weight:800;text-decoration:none}
+.cta .p{background:var(--em);color:#06120c}.cta .s{border:1px solid var(--line);color:var(--ink)}
+</style>
+<section class="slide" data-n="4">
+ <div class="wrap">
+  <div class="lbl rv">04 · the prototype</div>
+  <h1 class="rv">From quote link to booked design in <em>four screens.</em></h1>
+  <div class="phones">
+   <div class="rv"><div class="phone"><img src="p1.jpg" alt="Rooms screen with range gauge and finish switches"></div><div class="cap"><b>1 Explore.</b> Range gauge, budget line, finish switch; confidence ring fills</div></div>
+   <div class="rv"><div class="phone"><img src="p2.jpg" alt="Similar homes screen"></div><div class="cap"><b>2 Proof.</b> Similar homes, first vs final quote</div></div>
+   <div class="rv"><div class="phone"><img src="p3.jpg" alt="Family screen"></div><div class="cap"><b>3 Family.</b> Per-room reactions, ask the designer</div></div>
+   <div class="rv"><div class="phone"><img src="p4.jpg" alt="Booking screen"></div><div class="cap"><b>4 Book.</b> What happens next, 72-h refund, confetti</div></div>
+  </div>
+  <div class="cta rv"><a class="p" href="https://amrita839.github.io/Livspace/">Open the live prototype →</a><a class="s" href="https://github.com/Amrita839/Livspace">Code on GitHub</a></div>
+  <p class="small rv">Works on phone and laptop. Every screen click-tested. Sample data, no payment taken.</p>
+ </div>
+</section>
+
+<!-- 05 METRICS -->
+<style>
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:6px 0 14px}
+@media(max-width:820px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.step{text-align:left;padding:10px;border-radius:14px;font-size:13px;min-height:64px;position:relative}
+.step i{display:block;font-style:normal;font-weight:900;font-size:18px;color:var(--em)}
+.step.on{background:var(--em);color:#06120c;border-color:var(--em)}.step.on i{color:#06120c}
+.ns{background:linear-gradient(120deg,var(--em2),#0b5a3d);border:0;color:#fff}
+.ns b{font-size:clamp(18px,2vw,24px);display:block;line-height:1.15}
+.ul{margin:6px 0 0;padding-left:18px;font-size:14px}.ul li{margin:5px 0}
+</style>
+<section class="slide" data-n="5">
+ <div class="wrap">
+  <div class="lbl rv">05 · track the test</div>
+  <h1 class="rv">Success = more quotes booked in 30 days <em>and kept past the 72-hour refund.</em></h1>
+  <div class="card ns rv"><b>North star: % of first quotes booked ≤30 days and not refunded ≤72 h</b><span style="opacity:.85">Baseline 20%. Counting only kept bookings stops the product from "winning" by pressure.</span></div>
+  <div class="rv" style="margin-top:14px">
+   <div class="small" style="margin-bottom:6px">Funnel · tap a stage</div>
+   <div class="steps" id="steps"></div>
+   <div class="card" id="stepd" style="font-size:15px"></div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+   <div class="card rv"><b>Experiment</b><ul class="ul"><li><b>Who:</b> every new first quote in pilot cities</li><li><b>Split:</b> by designer, 50/50, stratified by city and store (a designer never runs both flows)</li><li><b>Size:</b> ~1,100 quotes per arm to see 20%→25% (95% confidence, 80% power) ≈ 11 weeks + 30-day window</li><li><b>Decide:</b> ship if north star ↑ and guardrails flat; if flat, test parts separately</li></ul></div>
+   <div class="card rv"><b>Guardrails</b><ul class="ul"><li>72-h refund rate (pressure check)</li><li>Gap between first and final quote</li><li>Designer time per quote · questions per lead</li><li>Post-measurement cancellations · CSAT</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- 06 IMPACT -->
+<style>
+.rc{background:#fbf8f2;color:#111;border-radius:6px;padding:20px 22px;font-family:ui-monospace,Menlo,monospace;font-size:14px;box-shadow:0 20px 40px #0008;position:relative}
+.rc::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:12px;background:radial-gradient(circle at 8px -2px,transparent 8px,#fbf8f2 9px) 0 0/16px 12px repeat-x}
+.rc h3{font-family:"Schibsted Grotesk";margin:0 0 4px;font-size:20px}
+.rl{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #ccc}
+.rl b{white-space:nowrap}
+.tot{font-size:22px;font-weight:900;font-family:"Schibsted Grotesk"}
+.seg{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.seg button.on{background:var(--pink);color:#5a1a2a;border-color:var(--pink);font-weight:800}
+.tl{position:relative;padding-left:26px}.tl::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl div{position:relative;margin:0 0 12px;font-size:14px}.tl div::before{content:"";position:absolute;left:-23px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--em)}
+</style>
+<section class="slide" data-n="6">
+ <div class="wrap">
+  <div class="lbl rv">06 · checkout</div>
+  <h1 class="rv">Every 1-point lift = 10 more bookings and <em>~₹60 lakh</em> of quoted work a month.</h1>
+  <div class="grid2">
+   <div class="rv">
+    <div class="seg" id="seg"><button data-s="22">Conservative</button><button data-s="25" class="on">Target</button><button data-s="28">Stretch</button></div>
+    <div class="rc" aria-live="polite">
+     <h3>Order summary</h3><div style="font-size:12px;color:#666;margin-bottom:8px">Hypothetical scenario, not a result</div>
+     <div class="rl"><span>First quotes / month</span><b>1,000</b></div>
+     <div class="rl"><span>Conversion</span><b id="rcv">20% → 25%</b></div>
+     <div class="rl"><span>Bookings / month</span><b id="rcb">200 → 250</b></div>
+     <div class="rl"><span>Avg quote</span><b>₹6,00,000</b></div>
+     <div class="rl"><span>Extra quoted value / month</span><b id="rcm">₹3.0 Cr</b></div>
+     <div class="rl" style="border:0;padding-top:10px"><span class="tot">Per year</span><span class="tot" id="rcy">₹36 Cr</span></div>
+     <div style="font-size:11px;color:#777;margin-top:6px">Quoted value ≠ revenue. Assumes no change in quote size.</div>
+    </div>
+   </div>
+   <div class="rv">
+    <div class="card"><b>How we validate</b>
+     <div class="tl" style="margin-top:10px">
+      <div><b>Wk 0–2</b> · pull first-vs-final data; if gaps are wide, the range says so honestly</div>
+      <div><b>Wk 2–4</b> · pilot in 2 stores · usability with 10 customers</div>
+      <div><b>Wk 4–19</b> · A/B by designer (slide 05)</div>
+      <div><b>Works →</b> roll out + add range to sales training</div>
+      <div><b>Doesn't →</b> keep the part that moved intent, drop the rest</div>
+     </div>
+    </div>
+    <div class="card small" style="margin-top:12px"><b style="color:var(--ink)">Main risk:</b> a wrong range hurts trust more than no range, so the data check comes first.<br><b style="color:var(--ink)">AI use:</b> Claude for research, drafting and code. Interviews by me; quotes verbatim.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- APPENDIX -->
+<section class="slide" data-n="7">
+ <div class="wrap">
+  <div class="lbl rv">extras · appendix (not counted in the 6)</div>
+  <h1 class="rv">Interview notes and <em>sources</em></h1>
+  <div class="grid2">
+   <div class="card ph rv" style="min-height:260px"><b>A · Raw interview notes</b><br>[Interviewee · role/city · how found · company · booked? · raw notes and direct quotes]<br><br>[…]</div>
+   <div class="card rv small"><b style="color:var(--ink)">B · Sources (accessed 6 Dec 2026)</b>
+    <ul class="ul">
+     <li>Livspace payments, cancellation, process pages (livspace.com)</li>
+     <li>FY25 ₹1,460 Cr revenue: Entrackr, Inc42 (Oct 2025)</li>
+     <li>AI sales agents, ~1,000 layoffs: CB Insights, Entrepreneur (Feb 2026)</li>
+     <li>Designer booking targets: Livspace job listings</li>
+     <li>Complaints: consumercomplaints.in, voxya, Trustpilot</li>
+     <li>HomeLane terms, process, SpaceCraft (homelane.com)</li>
+     <li>Block Renovation, West Shore Home, Houzz Pro, Qanvast, JLC</li>
+    </ul>
+    Competitor practices are not Livspace practices.</div>
+  </div>
+ </div>
+</section>
+</div>
+
+<style>
+.ui{position:fixed;left:0;right:0;bottom:16px;display:flex;justify-content:center;align-items:center;gap:12px;z-index:10;pointer-events:none}
+.ui>*{pointer-events:auto}
+.dots{display:flex;gap:8px;background:#000a;backdrop-filter:blur(8px);padding:10px 14px;border-radius:99px}
+.dots button{width:10px;height:10px;min-height:0;padding:0;border-radius:99px;border:0;background:#ffffff55;transition:width .3s}
+.dots button.on{width:28px;background:var(--em)}
+.arr{width:48px;height:48px;border-radius:50%;background:#000a;backdrop-filter:blur(8px);font-size:20px;padding:0}
+.ctr{position:fixed;top:14px;right:16px;z-index:10;font-weight:800;font-size:13px;background:#000a;padding:6px 12px;border-radius:99px}
+.bar{position:fixed;top:0;left:0;height:3px;background:var(--em);z-index:11;transition:width .6s}
+/* PRINT / PDF mode */
+body.print{overflow:visible;height:auto}
+body.print .track{display:block;transform:none!important}
+body.print .slide{width:1280px;height:720px;overflow:hidden;page-break-after:always;padding:38px 56px 20px}
+body.print .rv,body.print .note{opacity:1!important;transform:none!important;animation:none!important}
+body.print .ui,body.print .ctr,body.print .bar{display:none}
+body.print .side{display:block!important;margin-bottom:8px}
+body.print .switch{display:none}
+body.print .flip{height:auto}
+body.print .flip .in{transform:none!important;height:auto}
+body.print .flip .face{position:relative;inset:auto}
+body.print .flip .face:not(.b){display:none}
+body.print .face.b{transform:none;font-size:13px;padding:10px}
+body.print .face.b::before{content:attr(data-h);display:block;font-weight:900;font-size:15px}
+body.print .pane{display:none!important}
+body.print #panes .pall{display:grid!important}
+body.print .tabs,body.print .pager{display:none}
+body.print .phone img{height:330px}
+body.print h1{font-size:44px}
+body.print .sub{margin-bottom:12px}
+body.print .side li{margin:2px 0}
+</style>
+<div class="bar" id="bar"></div>
+<div class="ctr" id="ctr">1 / 6</div>
+<div class="ui"><button class="arr" id="prev" aria-label="Previous slide">←</button><div class="dots" id="dots"></div><button class="arr" id="next" aria-label="Next slide">→</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const PRINT=location.search.includes('print');
+$('dots').innerHTML=slides.map((s,i)=>`<button aria-label="Slide ${i+1}" data-d="${i}"></button>`).join('');
+function count(s){s.querySelectorAll('[data-count]').forEach(el=>{if(el.dataset.txt)return;const to=+el.dataset.count,pre=el.dataset.pre||'',suf=el.dataset.suf||'';const t0=performance.now();const f=n=>{const k=Math.min(1,(n-t0)/1100);el.textContent=pre+Math.round(to*(1-Math.pow(1-k,3)))+suf;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));$('track').style.transform=`translateX(${-cur*100}vw)`;slides.forEach((s,j)=>s.classList.toggle('on',j===cur));document.querySelectorAll('.dots button').forEach((d,j)=>d.classList.toggle('on',j===cur));$('ctr').textContent=cur<6?`${cur+1} / 6`:'extras';$('bar').style.width=((cur+1)/slides.length*100)+'%';count(slides[cur]);slides[cur].scrollTop=0;try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1)});
+let sx=null,sy=null;document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sx=null},{passive:true});
+// toggle
+$('tog').onclick=()=>{const on=$('tog').getAttribute('aria-pressed')!=='true';$('tog').setAttribute('aria-pressed',on);$('sA').classList.toggle('on',!on);$('sB').classList.toggle('on',on)};
+// flips
+document.querySelectorAll('.flip').forEach(f=>{f.querySelector('.face.b').dataset.h=f.querySelector('.face b').textContent;f.onclick=()=>f.classList.toggle('f')});
+// tabs
+const P=[
+ {t:'Show where the final price will probably land',d:'A gauge: "₹5.8L–6.4L, based on 214 similar 3BHKs". Flags the few items priced at measurement; everything else is fixed for this scope.',w:'HomeLane states quotes move ±5–10%. Block publishes that 88% of projects end within 5% of the proposal.',x:'Same fear (bill creep), same moment (deposit before final design).',a:'Range shown vs not shown; measure north star + 72-h refunds.'},
+ {t:'Let customers fit the budget themselves',d:'Essential / Recommended / Premium per room, live total against a budget line. "Too expensive" becomes "which finish", not "no".',w:'HomeLane SpaceCraft shows price changes instantly. Good-better-best is standard in US remodelling.',x:'Livspace already has catalogue tiers per module.',a:'Tiers on vs off; watch average quote value as a guardrail.'},
+ {t:'Bring the family into the decision',d:'A family link: relatives react room by room ("Looks good" / "Not sure"); questions reach the designer before the next call.',w:'Houzz Pro lets clients approve line by line from a phone.',x:'Indian home decisions are joint; the payer is often not in the meeting.',a:'Share feature on vs off; track share rate and days to book.'},
+ {t:'Make booking feel safe, not scary',d:'What booking unlocks, a live 72-hour refund countdown, and a promise that the final quote lists every change with its reason.',w:'West Shore Home gives one exact price; Block reviews every change order.',x:'Directly answers the top complaint themes about Livspace refunds.',a:'Explainer + acknowledgement vs current link; guardrail: refund rate.'}];
+$('panes').innerHTML=P.map((p,i)=>`<div class="pane ${i===0?'on':''}"><div class="card"><div class="small">Part ${i+1}</div><div class="big">${p.t}</div><div style="font-size:15px">${p.d}</div></div><div class="card"><dl class="kv"><dt>Works at</dt><dd>${p.w}</dd><dt>Why for us</dt><dd>${p.x}</dd><dt>A/B test</dt><dd>${p.a}</dd></dl></div></div>`).join('')+`<div class="pall" style="display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">${P.map((p,i)=>`<div class="card" style="font-size:13px"><b style="font-size:16px">${i+1} · ${p.t}</b><p style="margin:6px 0">${p.d}</p><div class="small"><b style="color:var(--em)">Works at:</b> ${p.w}</div><div class="small" style="margin-top:4px"><b style="color:var(--pink)">A/B:</b> ${p.a}</div></div>`).join('')}</div>`;
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach((p,j)=>p.classList.toggle('on',j===i));$('pager').textContent=`${i+1} of 4`});
+// steps
+const S=[['1,000','Quote sent','Baseline volume per month (brief).'],['Open','Quote Room opened','Open rate within 48 h of the design meeting.'],['Explore','Explored','≥1 finish change or similar-homes view.'],['Share','Family looped in','Share rate, family views and reactions.'],['Intent','Intent','Question sent or Book tapped.'],['20%','Booked + kept','Paid and not refunded at 72 h; days to book.']];
+const ds=n=>{document.querySelectorAll('.step').forEach((s,j)=>s.classList.toggle('on',j===n));$('stepd').innerHTML=`<b>${S[n][1]}:</b> ${S[n][2]}`};
+$('steps').innerHTML=S.map((s,i)=>`<button class="step" data-st="${i}"><i>${s[0]}</i>${s[1]}</button>`).join('');
+document.querySelectorAll('.step').forEach(b=>b.onclick=()=>ds(+b.dataset.st));ds(5);
+// receipt
+const rs=c=>{const extra=(c-20)*10;$('rcv').textContent=`20% → ${c}%`;$('rcb').textContent=`200 → ${200+extra}`;$('rcm').textContent=`₹${(extra*0.06).toFixed(1)} Cr`;$('rcy').textContent=`₹${(extra*0.72).toFixed(1).replace(/\.0$/,'')} Cr`};
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));rs(+b.dataset.s)});rs(25);
+if(PRINT){document.body.classList.add('print');slides.forEach(s=>s.classList.add('on'));document.querySelectorAll('[data-count]').forEach(el=>{if(!el.dataset.txt)el.textContent=(el.dataset.pre||'')+el.dataset.count+(el.dataset.suf||'')})}
+else{const h=parseInt((location.hash.match(/#s(\d+)/)||[])[1]||1);go(h-1)}
+}
+</script>
+</body>
+</html>

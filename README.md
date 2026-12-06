@@ -46,3 +46,7 @@ To host it with GitHub Pages: **Settings → Pages → Deploy from branch → `m
 ## AI use
 
 Built with help from Claude (research, drafting, prototype code). Customer interviews were done by the author.
+
+## Slide deck
+
+An interactive, animated version of the submission is in [`deck/`](deck/): swipe or use the arrow keys, flip the cards, switch the toggle, and change the impact scenario. With GitHub Pages on, it's at `https://amrita839.github.io/Livspace/deck/`. The PDF version is in [`docs/`](docs/).
